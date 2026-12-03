@@ -1,0 +1,19 @@
+﻿data:
+  tickers:
+    - "GC=F"      # Or
+    - "EURUSD=X"  # EUR/USD
+    - "^GSPC"     # S&P 500
+    - "BTC-USD"   # Bitcoin
+    - "CL=F"      # Pétrole WTI
+  start: "2018-01-01"
+  end: null
+
+features:
+  horizons: [1, 5]
+  vol_window: 21
+  lags: [1, 5, 21]
+
+evaluation:
+  test_size_ratio: 0.2
+  embargo_days: 5
+  transaction_cost_bps: 25
