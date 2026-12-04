@@ -5,4 +5,5 @@ __pycache__/
 data/*
 !data/raw/market_prices_global.csv
 !data/raw/market_prices_maroc.csv
+!data/processed/features.csv
 notebooks/
