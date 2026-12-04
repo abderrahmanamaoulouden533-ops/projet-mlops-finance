@@ -10,12 +10,34 @@
     outs:
       - data/raw/market_prices.csv
 
+  fetch_macro:
+    cmd: python -m src.data.fetch_macro
+    deps:
+      - src/data/fetch_macro.py
+    outs:
+      - data/raw/macro_fred.csv
+
+  fetch_geo:
+    cmd: python -m src.data.fetch_geo
+    deps:
+      - src/data/fetch_geo.py
+    outs:
+      - data/raw/geopolitical_sentiment.csv
+
   build_features:
     cmd: python -m src.features.build_features
     deps:
       - src/features/build_features.py
       - data/raw/market_prices.csv
+      - data/raw/macro_fred.csv
+      - data/raw/geopolitical_sentiment.csv
     params:
       - features.vol_window
     outs:
+      - data/processed/features.csv
+
+  train_volatility:
+    cmd: python -m src.models.train_volatility
+    deps:
+      - src/models/train_volatility.py
       - data/processed/features.csv
