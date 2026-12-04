@@ -1,0 +1,28 @@
+FROM python:3.12-slim
+
+ENV PYTHONDONTWRITEBYTECODE=1
+ENV PYTHONUNBUFFERED=1
+ENV MLFLOW_ALLOW_FILE_STORE=true
+ENV APP_API_KEY=secret-key-etudiant-emsi
+# HF Spaces n'expose qu'un seul port
+EXPOSE 7860
+
+WORKDIR /app
+
+RUN apt-get update && apt-get install -y --no-install-recommends curl && rm -rf /var/lib/apt/lists/*
+
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+COPY api/ ./api/
+COPY app/ ./app/
+COPY src/ ./src/
+COPY scripts/start_hf.sh ./scripts/start_hf.sh
+COPY models/champion/ ./models/champion/
+COPY data/raw/market_prices_global.csv ./data/raw/market_prices_global.csv
+COPY data/raw/market_prices_maroc.csv ./data/raw/market_prices_maroc.csv
+COPY data/processed/features.csv ./data/processed/features.csv
+
+RUN chmod +x ./scripts/start_hf.sh
+
+CMD ["./scripts/start_hf.sh"]
