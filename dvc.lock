@@ -1,0 +1,43 @@
+schema: '2.0'
+stages:
+  fetch_data:
+    cmd: python -m src.data.fetch_market
+    deps:
+    - path: src/data/fetch_market.py
+      hash: md5
+      md5: 8e848c5840c364809eab2292dc50a894
+      size: 1013
+    params:
+      params.yaml:
+        data.end:
+        data.start: '2018-01-01'
+        data.tickers:
+        - GC=F
+        - EURUSD=X
+        - ^GSPC
+        - BTC-USD
+        - CL=F
+    outs:
+    - path: data/raw/market_prices.csv
+      hash: md5
+      md5: 8b4c78a999272bb5d9448884d688529c
+      size: 987152
+  build_features:
+    cmd: python -m src.features.build_features
+    deps:
+    - path: data/raw/market_prices.csv
+      hash: md5
+      md5: 8b4c78a999272bb5d9448884d688529c
+      size: 987152
+    - path: src/features/build_features.py
+      hash: md5
+      md5: 432db055364add8a61f0b12860185075
+      size: 1862
+    params:
+      params.yaml:
+        features.vol_window: 21
+    outs:
+    - path: data/processed/features.csv
+      hash: md5
+      md5: 057d71f22b9ec8976aa6f3cd6a1caace
+      size: 632553

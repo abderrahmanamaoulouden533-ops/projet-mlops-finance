@@ -1,0 +1,21 @@
+﻿stages:
+  fetch_data:
+    cmd: python -m src.data.fetch_market
+    deps:
+      - src/data/fetch_market.py
+    params:
+      - data.tickers
+      - data.start
+      - data.end
+    outs:
+      - data/raw/market_prices.csv
+
+  build_features:
+    cmd: python -m src.features.build_features
+    deps:
+      - src/features/build_features.py
+      - data/raw/market_prices.csv
+    params:
+      - features.vol_window
+    outs:
+      - data/processed/features.csv
