@@ -1,11 +1,23 @@
 {
-    "GARCH_Baseline": {
-        "RMSE": 0.135,
+    "Persistence": {
+        "RMSE": 0.013,
+        "Type": "Naive"
+    },
+    "Constante": {
+        "RMSE": 0.0758,
+        "Type": "Naive"
+    },
+    "GARCH": {
+        "RMSE": 0.0278,
+        "Type": "Statistique"
+    },
+    "HAR_OLS": {
+        "RMSE": 0.0127,
         "Type": "Statistique"
     },
     "AutoML_FLAML": {
-        "RMSE": 0.0579,
-        "Type": "Machine Learning",
+        "RMSE": 0.0167,
+        "Type": "ML",
         "Best_Model": "extra_tree"
     }
 }
