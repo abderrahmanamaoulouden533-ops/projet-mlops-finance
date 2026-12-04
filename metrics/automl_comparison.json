@@ -1,0 +1,11 @@
+{
+    "GARCH_Baseline": {
+        "RMSE": 0.135,
+        "Type": "Statistique"
+    },
+    "AutoML_FLAML": {
+        "RMSE": 0.0579,
+        "Type": "Machine Learning",
+        "Best_Model": "extra_tree"
+    }
+}
