@@ -89,7 +89,7 @@ with tab2:
                 "Poids (%)": list(data["weights"].values()),
                 "Montant (USD)": list(data["allocation_usd"].values()),
             })
-            st.dataframe(df_alloc, use_container_width=True)
+            st.dataframe(df_alloc, width='stretch')
             st.plotly_chart(px.pie(df_alloc, values="Montant (USD)", names="Actif"))
         else:
             st.error(f"Erreur : {res.text}")
@@ -122,6 +122,6 @@ with tab3:
             yaxis_title="Prix", xaxis_title="Date",
             xaxis_rangeslider_visible=False, height=600,
         )
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width='stretch')
     except Exception as e:
         st.error(f"Erreur lors du chargement du graphique : {e}")

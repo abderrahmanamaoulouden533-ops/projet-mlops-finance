@@ -1,0 +1,16 @@
+{
+  "champion_version": 2,
+  "challenger_version": 3,
+  "rmse_champion": 0.0122,
+  "rmse_challenger": 0.0122,
+  "improvement_pct": -0.34,
+  "threshold_pct": 1.0,
+  "decision": "REJECTED",
+  "challenger_features": [
+    "RV_lag0",
+    "RV_lag5",
+    "RV_lag21",
+    "VIX",
+    "10Y_Treasury"
+  ]
+}
