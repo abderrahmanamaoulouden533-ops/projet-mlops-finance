@@ -1,0 +1,97 @@
+﻿========================================================================
+3. Datasets (data/)
+========================================================================
+
+--- data\processed\features.csv ---
+shape=(3238, 22)
+colonnes (22): ['Date', 'GC=F_log_return', 'GC=F_realized_vol', 'EURUSD=X_log_return', 'EURUSD=X_realized_vol', '^GSPC_log_return', '^GSPC_realized_vol', 'BTC-USD_log_return', 'BTC-USD_realized_vol', 'CL=F_log_return', 'CL=F_realized_vol', '^FCHI_log_return', '^FCHI_realized_vol', 'USDJPY=X_log_return', 'USDJPY=X_realized_vol', 'ETH-USD_log_return', 'ETH-USD_realized_vol', 'MASI_log_return', 'MASI_realized_vol', 'VIX', '10Y_Treasury', 'sentiment_score']
+plage dates: 2018-01-23 -> 2026-12-04
+dates dupliqu├®es: 0
+
+--- data\raw\geopolitical_sentiment.csv ---
+shape=(1, 2)
+colonnes (2): ['date', 'sentiment_score']
+plage dates: 2026-12-04 -> 2026-12-04
+dates dupliqu├®es: 0
+
+--- data\raw\macro_fred.csv ---
+shape=(2226, 3)
+colonnes (3): ['DATE', 'VIX', '10Y_Treasury']
+plage dates: 2018-01-02 -> 2026-12-02
+dates dupliqu├®es: 0
+
+--- data\raw\market_prices.csv ---
+shape=(3262, 26)
+colonnes (26): ['Price', 'Close', 'Close.1', 'Close.2', 'Close.3', 'Close.4', 'High', 'High.1', 'High.2', 'High.3', 'High.4', 'Low', 'Low.1', 'Low.2', 'Low.3', 'Low.4', 'Open', 'Open.1', 'Open.2', 'Open.3', 'Open.4', 'Volume', 'Volume.1', 'Volume.2', 'Volume.3', 'Volume.4']
+
+--- data\raw\market_prices_global.csv ---
+shape=(3262, 41)
+colonnes (41): ['Price', 'Close', 'Close.1', 'Close.2', 'Close.3', 'Close.4', 'Close.5', 'Close.6', 'Close.7', 'High', 'High.1', 'High.2', 'High.3', 'High.4', 'High.5', 'High.6', 'High.7', 'Low', 'Low.1', 'Low.2', 'Low.3', 'Low.4', 'Low.5', 'Low.6', 'Low.7', 'Open', 'Open.1', 'Open.2', 'Open.3', 'Open.4']...
+
+--- data\raw\market_prices_maroc.csv ---
+shape=(3260, 2)
+colonnes (2): ['Date', 'MASI']
+plage dates: 2018-01-01 -> 2026-12-04
+dates dupliqu├®es: 0
+
+========================================================================
+4. Occurrences 'target' / leak patterns dans src/
+========================================================================
+
+>>> pattern 'target\s*=' :
+src/models/ablation_study.py:26:    target = df["^GSPC_realized_vol"].shift(-1).dropna()
+src/models/automl_comparison.py:21:    target = df["^GSPC_realized_vol"].shift(-1).dropna()
+src/models/explain.py:55:    target = df["^GSPC_realized_vol"].loc[X_sample.index]
+
+
+>>> pattern 'shift\(\s*-' :
+src/models/ablation_study.py:26:    target = df["^GSPC_realized_vol"].shift(-1).dropna()
+src/models/automl_comparison.py:21:    target = df["^GSPC_realized_vol"].shift(-1).dropna()
+src/models/compare_automl.py:15:    y = df[target_col].shift(-1).dropna()
+src/models/train_volatility.py:22:    y = df[target_col].shift(-1).dropna()
+
+
+>>> pattern '\.rolling\(' :
+src/features/build_features.py:30:        features[f"{ticker}_realized_vol"] = log_ret.rolling(window=vol_window).std() * np.sqrt(252)
+src/features/build_features.py:50:                    features[f"{ticker}_realized_vol"] = log_ret.rolling(window=vol_window).std() * np.sqrt(252)
+
+
+>>> pattern 'train_test_split' : (aucune occurrence)
+
+>>> pattern 'TimeSeriesSplit' :
+src/models/ablation_study.py:4:from sklearn.model_selection import TimeSeriesSplit
+src/models/ablation_study.py:11:    tscv = TimeSeriesSplit(n_splits=5)
+src/models/train_volatility.py:6:from sklearn.model_selection import TimeSeriesSplit
+src/models/train_volatility.py:37:        tscv = TimeSeriesSplit(n_splits=5)
+
+
+========================================================================
+5. Corr├®lations |corr(target, feature)|
+========================================================================
+
+========================================================================
+6. Couverture sentiment (GDELT / FinBERT)
+========================================================================
+
+--- data\processed\features.csv ---
+sentiment_score: nulls=0/3238 unique=1 top3={0.0: 3238}
+
+--- data\raw\geopolitical_sentiment.csv ---
+sentiment_score: nulls=0/1 unique=1 top3={0.0: 1}
+
+========================================================================
+7. Recherche de secrets dans l'historique Git
+========================================================================
+[!] 'FRED_API_KEY' appara├«t dans l'historique (1301 chars)
+[!] 'API_KEY' appara├«t dans l'historique (5908 chars)
+[!] 'SECRET' appara├«t dans l'historique (4337586 chars)
+[!] 'sk-' appara├«t dans l'historique (4343877 chars)
+(fin) ÔÇö v├®rifier manuellement .env.example et README
+
+========================================================================
+8. MLflow
+========================================================================
+tracking_uri = file:C:/Users/ACERR/projet-mlops-finance/mlruns
+MLflow indisponible: The filesystem tracking backend (e.g., './mlruns') is in maintenance mode and will not receive further updates. Please migrate to a database backend (e.g., 'sqlite:///mlflow.db') to access the latest MLflow features. The `mlflow migrate-filestore` tool migrates your existing data losslessly. See https://mlflow.org/docs/latest/self-hosting/migrate-from-file-store for migration guidance. If the filesystem backend is required for your workflow, set `MLFLOW_ALLOW_FILE_STORE=true` to opt out of this exception.
+
+=== FIN AUDIT ===
