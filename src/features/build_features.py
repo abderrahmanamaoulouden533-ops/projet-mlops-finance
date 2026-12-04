@@ -18,8 +18,15 @@ def build_features():
     logging.info("Chargement des donnees brutes...")
     df = pd.read_csv("data/raw/market_prices.csv", header=[0, 1], index_col=0, parse_dates=True)
     
-    # On garde uniquement la colonne 'Close' (niveau 0) pour chaque ticker
-    df_close = df["Close"]
+    # On garde uniquement la colonne 'Close'
+    df_close = df["Close"].copy()
+    
+    # CORRECTION : Remplir les jours feries/weekends avec la derniere valeur connue
+    logging.info("Nettoyage des donnees manquantes (ffill)...")
+    df_close = df_close.ffill()
+    
+    # Remplacer les eventuels 0 par NaN et refaire un ffill de securite
+    df_close = df_close.replace(0, np.nan).ffill()
     
     features = pd.DataFrame(index=df_close.index)
     
@@ -32,7 +39,7 @@ def build_features():
         vol = log_ret.rolling(window=vol_window).std() * np.sqrt(252) # annualisee
         features[f"{ticker}_realized_vol"] = vol
         
-    # Suppression des NaN generes par les fenetres glissantes et le shift
+    # Suppression des NaN restants (uniquement les premieres lignes dues au shift)
     features = features.dropna()
     
     out_dir = Path("data/processed")
