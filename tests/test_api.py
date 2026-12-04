@@ -55,3 +55,17 @@ def test_bad_api_key():
     with TestClient(app) as client:
         r = client.post("/predict", json=VALID_PAYLOAD, headers={"X-API-Key": "wrong"})
         assert r.status_code == 403
+
+
+
+def test_get_calendar():
+    with TestClient(app) as client:
+        r = client.get("/calendar")
+        assert r.status_code == 200
+        assert isinstance(r.json(), list)
+
+def test_get_news():
+    with TestClient(app) as client:
+        r = client.get("/news")
+        assert r.status_code == 200
+        assert isinstance(r.json(), list)

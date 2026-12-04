@@ -152,3 +152,21 @@ def model_info():
         import json
         info["feature_schema"] = json.loads(schema_path.read_text(encoding="utf-8"))
     return info
+
+@app.get("/calendar")
+def get_calendar(limit: int = 5):
+    try:
+        df = pd.read_csv("data/raw/economic_calendar.csv")
+        df["date"] = pd.to_datetime(df["date"])
+        df = df[df["date"] >= pd.Timestamp.today().normalize()].sort_values("date")
+        return df.head(limit).to_dict(orient="records")
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Erreur calendrier : {e}")
+
+@app.get("/news")
+def get_news(limit: int = 5):
+    try:
+        from src.data.fetch_news import get_latest_news
+        return get_latest_news(limit)
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Erreur news : {e}")

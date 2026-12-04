@@ -18,6 +18,7 @@ COPY models/champion/ ./models/champion/
 COPY data/raw/market_prices_global.csv ./data/raw/market_prices_global.csv
 COPY data/raw/market_prices_maroc.csv ./data/raw/market_prices_maroc.csv
 COPY data/processed/features.csv ./data/processed/features.csv
+COPY data/raw/economic_calendar.csv ./data/raw/economic_calendar.csv
 
 EXPOSE 8000
 

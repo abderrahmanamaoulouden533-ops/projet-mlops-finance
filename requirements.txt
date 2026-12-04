@@ -19,3 +19,4 @@ pyportfolioopt>=1.5,<2
 plotly>=5.18,<7
 python-dotenv>=1.0,<2
 pandera>=0.20.0
+feedparser>=6.0.0

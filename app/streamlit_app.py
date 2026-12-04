@@ -26,8 +26,7 @@ except Exception:
     st.sidebar.error("⚠️ API hors-ligne.")
     st.stop()
 
-tab1, tab2, tab3 = st.tabs(["📉 Prédiction de Volatilité", "💼 Allocation de Portefeuille", "📊 Analyse Technique"])
-
+tab1, tab2, tab3, tab4 = st.tabs(["📉 Prédiction de Volatilité", "💼 Allocation de Portefeuille", "📊 Analyse Technique", "📰 Actualités & Macro"])
 with tab1:
     st.subheader("Prédiction de volatilité réalisée S&P 500 à J+1")
     st.caption(
@@ -125,3 +124,31 @@ with tab3:
         st.plotly_chart(fig, width='stretch')
     except Exception as e:
         st.error(f"Erreur lors du chargement du graphique : {e}")
+
+with tab4:
+    st.subheader("📅 Prochains Événements Macroéconomiques")
+    st.markdown("Les annonces majeures (Fed, Inflation, Emploi) peuvent impacter la volatilité.")
+    try:
+        # Timeout augmenté à 10s pour éviter les faux négatifs
+        cal = requests.get(f"{API_URL}/calendar", timeout=10).json()
+        if cal:
+            for ev in cal:
+                st.info(f"**{ev['date'][:10]}** - {ev['event']} ({ev['impact']}) : {ev['description']}")
+        else:
+            st.write("Aucun événement à venir dans le calendrier.")
+    except Exception as e:
+        st.warning(f"Impossible de charger le calendrier économique. Erreur : {e}")
+
+    st.divider()
+
+    st.subheader("📰 Dernières Actualités Financières")
+    try:
+        # Timeout augmenté à 10s car la requête vers CNBC peut être lente
+        news = requests.get(f"{API_URL}/news", timeout=10).json()
+        if news:
+            for n in news:
+                st.markdown(f"**[{n['title']}]({n['link']})** \n*{n['source']} - {n['published']}*")
+        else:
+            st.write("Aucune actualité disponible.")
+    except Exception as e:
+        st.warning(f"Impossible de charger les actualités. Erreur : {e}")        
