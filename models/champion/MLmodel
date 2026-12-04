@@ -1,0 +1,24 @@
+artifact_path: file:C:/Users/ACERR/projet-mlops-finance/mlruns/1/models/m-2269604fa2f544b58a6e49c2f6f244c6/artifacts
+flavors:
+  python_function:
+    env:
+      conda: conda.yaml
+      virtualenv: python_env.yaml
+    loader_module: mlflow.sklearn
+    model_path: model.skops
+    predict_fn: predict
+    python_version: 3.12.10
+  sklearn:
+    code: null
+    pickled_model: model.skops
+    serialization_format: skops
+    sklearn_version: 1.9.1
+    skops_trusted_types:
+    - sklearn.tree._tree.Tree
+mlflow_version: 3.18.0
+model_id: m-2269604fa2f544b58a6e49c2f6f244c6
+model_size_bytes: 1651477
+model_uuid: m-2269604fa2f544b58a6e49c2f6f244c6
+prompts: null
+run_id: 809e6f0bcb894c42ace5526148023497
+utc_time_created: '2026-12-04 00:21:28.466399'

@@ -13,7 +13,6 @@ async def lifespan(app: FastAPI):
     global model
     logging.info(f"Chargement du modele depuis {MODEL_PATH}...")
     try:
-        # Chargement local (les artefacts ont ete exportes)
         model = mlflow.sklearn.load_model(MODEL_PATH)
         logging.info("Modele charge avec succes.")
     except Exception as e:
@@ -45,3 +44,7 @@ def predict(data: ModelInput):
 @app.get("/health")
 def health():
     return {"status": "ok", "model_loaded": model is not None}
+
+@app.get("/model-info")
+def model_info():
+    return {"model_name": "VolatilityForecaster", "alias": "champion", "status": "production"}
