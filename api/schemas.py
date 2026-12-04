@@ -1,19 +1,20 @@
 ﻿from pydantic import BaseModel, Field
 
+
 class ModelInput(BaseModel):
-    gspc: float = Field(..., description="Rendement log S&P 500")
-    gold: float = Field(..., description="Rendement log Or")
-    eurusd: float = Field(..., description="Rendement log EUR/USD")
-    btc: float = Field(..., description="Rendement log Bitcoin")
-    oil: float = Field(..., description="Rendement log Petrole")
-    fchi: float = Field(..., description="Rendement log CAC 40")
-    usdjpy: float = Field(..., description="Rendement log USD/JPY")
-    eth: float = Field(..., description="Rendement log Ethereum")
-    masi: float = Field(..., description="Rendement log MASI")
-    vix: float = Field(..., description="Niveau du VIX")
-    treasury: float = Field(..., description="Taux 10 ans US")
-    sentiment: float = Field(..., description="Score de sentiment (-1 a 1)")
+    """Input du modèle HAR-X (HAR + VIX).
+
+    Seul `vix` est obligatoire. Si `rv_lag0` est fourni, il écrase la
+    valeur calculée automatiquement depuis les dernières données
+    (mode 'scénario expert' / what-if).
+    """
+    vix: float = Field(..., ge=0, le=200, description="Niveau du VIX")
+    rv_lag0: float | None = Field(
+        None, ge=0, le=5,
+        description="Override optionnel de la volatilité réalisée à t (what-if)",
+    )
+
 
 class AllocationInput(BaseModel):
-    budget: float = Field(..., description="Budget en USD")
+    budget: float = Field(..., gt=0, description="Budget en USD")
     risk_profile: str = Field(..., description="conservative, moderate ou aggressive")

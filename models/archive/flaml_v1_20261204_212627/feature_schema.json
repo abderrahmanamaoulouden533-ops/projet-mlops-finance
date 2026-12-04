@@ -1,0 +1,8 @@
+{
+  "features": [
+    "RV_lag0",
+    "RV_lag5",
+    "RV_lag21"
+  ],
+  "target": "^GSPC_realized_vol"
+}

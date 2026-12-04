@@ -1,0 +1,26 @@
+{
+  "features": [
+    "RV_lag0",
+    "RV_lag5",
+    "RV_lag21",
+    "VIX"
+  ],
+  "auto_features": [
+    "RV_lag0",
+    "RV_lag5",
+    "RV_lag21"
+  ],
+  "user_features": [
+    "VIX"
+  ],
+  "target": "^GSPC_realized_vol",
+  "holdout_rmse": 0.012190665858138097,
+  "model_type": "HAR_VIX_OLS",
+  "coefficients": {
+    "RV_lag0": 0.9382415529429388,
+    "RV_lag5": 0.08043568296217679,
+    "RV_lag21": -0.08580446641099004,
+    "VIX": 0.0006927837425698691
+  },
+  "intercept": -0.004667202371575113
+}

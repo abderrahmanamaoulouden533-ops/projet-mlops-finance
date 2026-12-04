@@ -1,6 +1,7 @@
 ﻿import os
 import logging
 import time
+from pathlib import Path
 
 import mlflow
 import pandas as pd
@@ -14,15 +15,32 @@ from pypfopt import EfficientFrontier, risk_models, expected_returns
 load_dotenv()
 
 MODEL_PATH = "models/champion"
+FEATURES_CSV = "data/processed/features.csv"
+TARGET_COL = "^GSPC_realized_vol"
 model = None
+rv_cache = {"lag0": None, "lag5": None, "lag21": None}
+
 API_KEY_NAME = "X-API-Key"
 api_key_header = APIKeyHeader(name=API_KEY_NAME, auto_error=True)
 _DEFAULT_KEY = "secret-key-etudiant-emsi"
-VALID_API_KEYS = {os.environ.get("d7050558fc8b5516f5587b2839833b36", _DEFAULT_KEY)}
+VALID_API_KEYS = {os.environ.get("APP_API_KEY", _DEFAULT_KEY)}
+
+
 async def verify_api_key(api_key: str = Depends(api_key_header)):
     if api_key not in VALID_API_KEYS:
         raise HTTPException(status_code=403, detail="Cle API invalide")
     return api_key
+
+
+def _compute_rv_lags() -> None:
+    """Charge la dernière ligne connue de features.csv et calcule RV_lag0/5/21."""
+    df = pd.read_csv(FEATURES_CSV, index_col=0, parse_dates=True).sort_index()
+    rv = df[TARGET_COL]
+    rv_cache["lag0"] = float(rv.iloc[-1])
+    rv_cache["lag5"] = float(rv.rolling(5).mean().iloc[-1])
+    rv_cache["lag21"] = float(rv.rolling(21).mean().iloc[-1])
+    logging.info(f"RV calculés : {rv_cache}")
+
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -30,13 +48,19 @@ async def lifespan(app: FastAPI):
     logging.info(f"Chargement du modele depuis {MODEL_PATH}...")
     try:
         model = mlflow.sklearn.load_model(MODEL_PATH)
-        logging.info("Modele charge avec succes.")
+        logging.info(f"Modele charge. Features attendues : {list(model.feature_names_in_)}")
     except Exception as e:
         logging.error(f"Erreur lors du chargement du modele: {e}")
+    try:
+        _compute_rv_lags()
+    except Exception as e:
+        logging.error(f"Erreur calcul RV : {e}")
     yield
     model = None
 
-app = FastAPI(title="API Volatilite Financiere", version="4.0.0", lifespan=lifespan)
+
+app = FastAPI(title="API Volatilite Financiere", version="5.0.0", lifespan=lifespan)
+
 
 @app.middleware("http")
 async def add_process_time_header(request: Request, call_next):
@@ -45,34 +69,41 @@ async def add_process_time_header(request: Request, call_next):
     response.headers["X-Process-Time"] = str(time.time() - start_time)
     return response
 
+
 @app.post("/predict")
 def predict(data: ModelInput, api_key: str = Depends(verify_api_key)):
     if model is None:
         raise HTTPException(status_code=500, detail="Modele non charge")
-    
-    input_df = pd.DataFrame([{
-        "BTC-USD_log_return": data.btc,
-        "CL=F_log_return": data.oil,
-        "ETH-USD_log_return": data.eth,
-        "EURUSD=X_log_return": data.eurusd,
-        "GC=F_log_return": data.gold,
-        "MASI_log_return": data.masi,
-        "USDJPY=X_log_return": data.usdjpy,
-        "^FCHI_log_return": data.fchi,
-        "^GSPC_log_return": data.gspc,
-        "10Y_Treasury": data.treasury,
+    if rv_cache["lag5"] is None:
+        raise HTTPException(status_code=503, detail="RV cache non initialise (features.csv)")
+
+    rv_lag0 = data.rv_lag0 if data.rv_lag0 is not None else rv_cache["lag0"]
+    row = {
+        "RV_lag0": rv_lag0,
+        "RV_lag5": rv_cache["lag5"],
+        "RV_lag21": rv_cache["lag21"],
         "VIX": data.vix,
-        "sentiment_score": data.sentiment
-    }])
-    
-    # On garde l'ordre exact de l'entrainement
-    input_df = input_df[model.feature_names_in_]
-    
+    }
+    input_df = pd.DataFrame([row])
+    input_df = input_df[list(model.feature_names_in_)]
+
     try:
-        prediction = model.predict(input_df)[0]
-        return {"predicted_volatility": float(prediction)}
+        prediction = float(model.predict(input_df)[0])
     except Exception as e:
         raise HTTPException(status_code=400, detail=str(e))
+
+    return {
+        "predicted_volatility": prediction,
+        "predicted_volatility_pct": round(prediction * 100, 3),
+        "inputs_used": {
+            "RV_lag0": round(rv_lag0, 6),
+            "RV_lag5": round(rv_cache["lag5"], 6),
+            "RV_lag21": round(rv_cache["lag21"], 6),
+            "VIX": data.vix,
+        },
+        "rv_lag0_source": "user_override" if data.rv_lag0 is not None else "auto_from_data",
+    }
+
 
 @app.post("/allocate")
 def allocate(data: AllocationInput, api_key: str = Depends(verify_api_key)):
@@ -81,28 +112,43 @@ def allocate(data: AllocationInput, api_key: str = Depends(verify_api_key)):
         prices = df["Close"].ffill().dropna()
         mu = expected_returns.mean_historical_return(prices)
         S = risk_models.sample_cov(prices)
-        
+
         ef = EfficientFrontier(mu, S)
-        if data.risk_profile == "conservative": ef.min_volatility()
-        else: ef.max_sharpe()
-            
+        if data.risk_profile == "conservative":
+            ef.min_volatility()
+        else:
+            ef.max_sharpe()
+
         weights = ef.clean_weights()
         performance = ef.portfolio_performance(verbose=False)
         allocation_usd = {k: round(v * data.budget, 2) for k, v in weights.items() if v > 0.01}
-        
+
         return {
             "profile": data.risk_profile, "budget": data.budget,
-            "weights": {k: round(v*100, 2) for k, v in weights.items() if v > 0.01},
+            "weights": {k: round(v * 100, 2) for k, v in weights.items() if v > 0.01},
             "allocation_usd": allocation_usd,
-            "expected_annual_return": round(performance[0]*100, 2),
-            "annual_volatility": round(performance[1]*100, 2),
-            "sharpe_ratio": round(performance[2], 2)
+            "expected_annual_return": round(performance[0] * 100, 2),
+            "annual_volatility": round(performance[1] * 100, 2),
+            "sharpe_ratio": round(performance[2], 2),
         }
     except Exception as e:
         raise HTTPException(status_code=400, detail=str(e))
 
+
 @app.get("/health")
-def health(): return {"status": "ok", "model_loaded": model is not None}
+def health():
+    return {
+        "status": "ok",
+        "model_loaded": model is not None,
+        "rv_cache_ready": rv_cache["lag5"] is not None,
+    }
+
 
 @app.get("/model-info")
-def model_info(): return {"model_name": "VolatilityForecaster", "alias": "champion", "status": "production", "version": "v4_all_markets"}
+def model_info():
+    info = {"model_name": "HAR_VIX_OLS", "alias": "champion", "version": "v5_har_x"}
+    schema_path = Path(MODEL_PATH) / "feature_schema.json"
+    if schema_path.exists():
+        import json
+        info["feature_schema"] = json.loads(schema_path.read_text(encoding="utf-8"))
+    return info

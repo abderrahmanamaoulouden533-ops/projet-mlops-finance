@@ -1,4 +1,3 @@
-artifact_path: file:C:/Users/ACERR/projet-mlops-finance/mlruns/1/models/m-89c9e871727a4b1d829b6285b089fe14/artifacts
 flavors:
   python_function:
     env:
@@ -13,12 +12,10 @@ flavors:
     pickled_model: model.skops
     serialization_format: skops
     sklearn_version: 1.9.1
-    skops_trusted_types:
-    - sklearn.tree._tree.Tree
+    skops_trusted_types: null
 mlflow_version: 3.18.0
-model_id: m-89c9e871727a4b1d829b6285b089fe14
-model_size_bytes: 1941192
-model_uuid: m-89c9e871727a4b1d829b6285b089fe14
+model_id: null
+model_size_bytes: 7565
+model_uuid: 3c7a6c6c5c734b0e8a130a1e2b1bac7e
 prompts: null
-run_id: b9ab4329a65b4d04b9bd14626b72c683
-utc_time_created: '2026-12-04 17:51:23.972238'
+utc_time_created: '2026-12-04 21:27:35.985692'
