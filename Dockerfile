@@ -11,7 +11,8 @@ RUN pip install --no-cache-dir -r requirements.txt
 COPY api/ ./api/
 COPY src/ ./src/
 COPY models/champion/ ./models/champion/
-COPY data/raw/market_prices.csv ./data/raw/market_prices.csv
+COPY data/raw/market_prices_global.csv ./data/raw/market_prices_global.csv
+COPY data/raw/market_prices_maroc.csv ./data/raw/market_prices_maroc.csv
 
 EXPOSE 8000
 

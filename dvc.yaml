@@ -4,11 +4,13 @@
     deps:
       - src/data/fetch_market.py
     params:
-      - data.tickers
+      - data.global_tickers
+      - data.moroccan_tickers
       - data.start
       - data.end
     outs:
-      - data/raw/market_prices.csv
+      - data/raw/market_prices_global.csv
+      - data/raw/market_prices_maroc.csv
 
   fetch_macro:
     cmd: python -m src.data.fetch_macro
@@ -28,7 +30,8 @@
     cmd: python -m src.features.build_features
     deps:
       - src/features/build_features.py
-      - data/raw/market_prices.csv
+      - data/raw/market_prices_global.csv
+      - data/raw/market_prices_maroc.csv
       - data/raw/macro_fred.csv
       - data/raw/geopolitical_sentiment.csv
     params:

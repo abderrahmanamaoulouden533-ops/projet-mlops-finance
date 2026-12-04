@@ -1,12 +1,19 @@
 data:
   end: null
-  start: '2018-01-01'
-  tickers:
+  global_tickers:
   - GC=F
   - EURUSD=X
   - ^GSPC
   - BTC-USD
   - CL=F
+  - ^FCHI
+  - USDJPY=X
+  - ETH-USD
+  moroccan_tickers:
+  - MASI
+  - BCP
+  - ATW
+  start: '2018-01-01'
 evaluation:
   embargo_days: 5
   test_size_ratio: 0.2

@@ -3,5 +3,6 @@ __pycache__/
 .git/
 .pytest_cache/
 data/*
-!data/raw/market_prices.csv
+!data/raw/market_prices_global.csv
+!data/raw/market_prices_maroc.csv
 notebooks/

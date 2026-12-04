@@ -5,57 +5,72 @@ stages:
     deps:
     - path: src/data/fetch_market.py
       hash: md5
-      md5: 8e848c5840c364809eab2292dc50a894
-      size: 1013
+      md5: 29b2a015aa3ccceeb57760a281c01bf2
+      size: 1876
     params:
       params.yaml:
         data.end:
-        data.start: '2018-01-01'
-        data.tickers:
+        data.global_tickers:
         - GC=F
         - EURUSD=X
         - ^GSPC
         - BTC-USD
         - CL=F
+        - ^FCHI
+        - USDJPY=X
+        - ETH-USD
+        data.moroccan_tickers:
+        - MASI
+        - BCP
+        - ATW
+        data.start: '2018-01-01'
     outs:
-    - path: data/raw/market_prices.csv
+    - path: data/raw/market_prices_global.csv
       hash: md5
-      md5: 8b4c78a999272bb5d9448884d688529c
-      size: 987152
+      md5: 8c719a9576764973546d621ff2a61842
+      size: 1609173
+    - path: data/raw/market_prices_maroc.csv
+      hash: md5
+      md5: c330e2c2a5f17017fc00ecc44440e95a
+      size: 81074
   build_features:
     cmd: python -m src.features.build_features
     deps:
     - path: data/raw/geopolitical_sentiment.csv
       hash: md5
-      md5: 4dced913f3ca57fa2726262e7b10b153
+      md5: 222e5af97401bc480ee55d94e7adefbb
       size: 38
     - path: data/raw/macro_fred.csv
       hash: md5
       md5: a2aecff1f3d9a8558a30d90aca23e6e4
       size: 50789
-    - path: data/raw/market_prices.csv
+    - path: data/raw/market_prices_global.csv
       hash: md5
-      md5: 8b4c78a999272bb5d9448884d688529c
-      size: 987152
+      md5: 8c719a9576764973546d621ff2a61842
+      size: 1609173
+    - path: data/raw/market_prices_maroc.csv
+      hash: md5
+      md5: c330e2c2a5f17017fc00ecc44440e95a
+      size: 81074
     - path: src/features/build_features.py
       hash: md5
-      md5: 432db055364add8a61f0b12860185075
-      size: 1862
+      md5: 5c953d56f43a60ef21bd719e056d9318
+      size: 3291
     params:
       params.yaml:
         features.vol_window: 21
     outs:
     - path: data/processed/features.csv
       hash: md5
-      md5: 1267e4eedd94164ec8eadfeb35241f29
-      size: 632617
+      md5: 0a40e9ba96d41228c1ae735427d6d764
+      size: 1166688
   train_volatility:
     cmd: python -m src.models.train_volatility
     deps:
     - path: data/processed/features.csv
       hash: md5
-      md5: 1267e4eedd94164ec8eadfeb35241f29
-      size: 632617
+      md5: 0a40e9ba96d41228c1ae735427d6d764
+      size: 1166688
     - path: src/models/train_volatility.py
       hash: md5
       md5: b0be8db2f8f0f95e19ca6f406cacab78
@@ -82,5 +97,5 @@ stages:
     outs:
     - path: data/raw/geopolitical_sentiment.csv
       hash: md5
-      md5: 4dced913f3ca57fa2726262e7b10b153
+      md5: 222e5af97401bc480ee55d94e7adefbb
       size: 38
