@@ -1,19 +1,24 @@
-﻿import mlflow
+﻿import os
+import logging
+import time
+
+import mlflow
 import pandas as pd
+from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException, Depends, Request
 from fastapi.security import APIKeyHeader
 from contextlib import asynccontextmanager
 from api.schemas import ModelInput, AllocationInput
 from pypfopt import EfficientFrontier, risk_models, expected_returns
-import logging
-import time
+
+load_dotenv()
 
 MODEL_PATH = "models/champion"
 model = None
 API_KEY_NAME = "X-API-Key"
 api_key_header = APIKeyHeader(name=API_KEY_NAME, auto_error=True)
-VALID_API_KEYS = {"secret-key-etudiant-emsi"}
-
+_DEFAULT_KEY = "secret-key-etudiant-emsi"
+VALID_API_KEYS = {os.environ.get("d7050558fc8b5516f5587b2839833b36", _DEFAULT_KEY)}
 async def verify_api_key(api_key: str = Depends(api_key_header)):
     if api_key not in VALID_API_KEYS:
         raise HTTPException(status_code=403, detail="Cle API invalide")
