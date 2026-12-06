@@ -1,4 +1,5 @@
-﻿  api:
+﻿services:
+  api:
     build: .
     container_name: finance_api
     ports:
@@ -7,17 +8,4 @@
       - PYTHONUNBUFFERED=1
       - MLFLOW_ALLOW_FILE_STORE=true
       - APP_API_KEY=${APP_API_KEY:-secret-key-etudiant-emsi}
-    restart: unless-stopped
-
-  streamlit:
-    build: .
-    container_name: finance_streamlit
-    command: streamlit run app/streamlit_app.py --server.port 8501 --server.address 0.0.0.0
-    ports:
-      - "8501:8501"
-    environment:
-      - API_URL=http://api:8000
-      - APP_API_KEY=${APP_API_KEY:-secret-key-etudiant-emsi}
-    depends_on:
-      - api
     restart: unless-stopped
