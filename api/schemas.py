@@ -18,3 +18,6 @@ class ModelInput(BaseModel):
 class AllocationInput(BaseModel):
     budget: float = Field(..., gt=0, description="Budget en USD")
     risk_profile: str = Field(..., description="conservative, moderate ou aggressive")
+
+class ChatInput(BaseModel):
+    message: str = Field(..., description="Question de l'utilisateur pour l'assistant")

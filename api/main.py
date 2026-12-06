@@ -2,6 +2,8 @@
 import logging
 import time
 from pathlib import Path
+from openai import OpenAI
+
 
 import mlflow
 import pandas as pd
@@ -9,11 +11,22 @@ from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException, Depends, Request
 from fastapi.security import APIKeyHeader
 from contextlib import asynccontextmanager
-from api.schemas import ModelInput, AllocationInput
+from api.schemas import ModelInput, AllocationInput, ChatInput
 from pypfopt import EfficientFrontier, risk_models, expected_returns
+from src.data.fetch_news import get_latest_news
+
 
 load_dotenv()
 
+# Configuration de l'assistant NVIDIA (Kimi K2.5)
+OPENROUTER_API_KEY = os.environ.get("OPENROUTER_API_KEY")
+if OPENROUTER_API_KEY:
+    llm_client = OpenAI(
+        base_url="https://openrouter.ai/api/v1",
+        api_key=OPENROUTER_API_KEY
+    )
+else:
+    llm_client = None
 MODEL_PATH = "models/champion"
 FEATURES_CSV = "data/processed/features.csv"
 TARGET_COL = "^GSPC_realized_vol"
@@ -170,3 +183,45 @@ def get_news(limit: int = 5):
         return get_latest_news(limit)
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Erreur news : {e}")
+
+@app.post("/chat")
+def chat(data: ChatInput, api_key: str = Depends(verify_api_key)):
+    if not llm_client:
+        raise HTTPException(status_code=503, detail="Clé NVIDIA manquante sur le serveur")
+
+    try:
+        # 1. Récupérer le contexte réel de l'application
+        # On simule une prédiction avec le VIX actuel
+        vix_actuel = 20.0
+        pred_vol = model.predict(pd.DataFrame([{"RV_lag0": rv_cache["lag0"], "RV_lag5": rv_cache["lag5"], "RV_lag21": rv_cache["lag21"], "VIX": vix_actuel}]))[0] if model else 0.15
+        
+        # On récupère les 3 dernières news
+        news = get_latest_news(limit=3)
+        news_text = "\n".join([f"- {n['title']}" for n in news])
+        
+        # 2. Construire le prompt strict (Anti-Hallucination)
+        prompt = f"""Tu es un assistant financier intégré à une plateforme éducative.
+Tu dois répondre à la question de l'utilisateur en te basant UNIQUEMENT sur les données fournies ci-dessous.
+Si la réponse n'est pas dans les données, dis poliment "Je n'ai pas cette information dans mes données actuelles."
+
+--- CONTEXTE ACTUEL ---
+Volatilité prévue S&P 500 à J+1 : {pred_vol*100:.2f}%
+Niveau du VIX de référence : {vix_actuel}
+Dernières actualités : 
+{news_text}
+-----------------------
+
+Question de l'utilisateur : {data.message}
+Réponse :"""
+
+        # 3. Appeler le LLM NVIDIA
+        response = llm_client.chat.completions.create(
+            model="openrouter/free",
+            messages=[{"role": "user", "content": prompt}],
+            temperature=0.2, # Faible température pour éviter les inventions
+            max_tokens=300
+        )
+        
+        return {"response": response.choices[0].message.content}
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Erreur assistant : {str(e)}")

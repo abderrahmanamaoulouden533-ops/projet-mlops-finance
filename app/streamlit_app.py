@@ -26,7 +26,13 @@ except Exception:
     st.sidebar.error("⚠️ API hors-ligne.")
     st.stop()
 
-tab1, tab2, tab3, tab4 = st.tabs(["📉 Prédiction de Volatilité", "💼 Allocation de Portefeuille", "📊 Analyse Technique", "📰 Actualités & Macro"])
+tab1, tab2, tab3, tab4, tab5 = st.tabs([
+    "📉 Prédiction de Volatilité", 
+    "💼 Allocation de Portefeuille", 
+    "📊 Analyse Technique", 
+    "📰 Actualités & Macro",
+    "🤖 Assistant IA"
+])
 with tab1:
     st.subheader("Prédiction de volatilité réalisée S&P 500 à J+1")
     st.caption(
@@ -151,4 +157,39 @@ with tab4:
         else:
             st.write("Aucune actualité disponible.")
     except Exception as e:
-        st.warning(f"Impossible de charger les actualités. Erreur : {e}")        
+        st.warning(f"Impossible de charger les actualités. Erreur : {e}") 
+with tab5:
+    st.subheader("🤖 Assistant Financier Intelligent")
+    st.caption("Posez des questions sur la volatilité prévue ou les actualités du jour.")
+
+    if "messages" not in st.session_state:
+        st.session_state.messages = []
+
+    # Afficher l'historique du chat
+    for message in st.session_state.messages:
+        with st.chat_message(message["role"]):
+            st.markdown(message["content"])
+
+    # Boîte de saisie
+    if prompt := st.chat_input("Ex: Quelle est la volatilité prévue aujourd'hui ?"):
+        st.session_state.messages.append({"role": "user", "content": prompt})
+        with st.chat_message("user"):
+            st.markdown(prompt)
+
+        with st.chat_message("assistant"):
+            with st.spinner("Analyse des données en cours..."):
+                try:
+                    res = requests.post(
+                        f"{API_URL}/chat",
+                        json={"message": prompt},
+                        headers={"X-API-Key": os.getenv("APP_API_KEY", "secret-key-etudiant-emsi")},
+                        timeout=90
+                    )
+                    if res.status_code == 200:
+                        response = res.json()["response"]
+                        st.markdown(response)
+                        st.session_state.messages.append({"role": "assistant", "content": response})
+                    else:
+                        st.error(f"Erreur API : {res.text}")
+                except Exception as e:
+                    st.error(f"Erreur de connexion : {e}")       
