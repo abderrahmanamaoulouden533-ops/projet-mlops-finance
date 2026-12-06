@@ -38,8 +38,8 @@ stages:
     deps:
     - path: data/raw/macro_fred.csv
       hash: md5
-      md5: f61b26fe3caf2af8a7e67afd570842cb
-      size: 50812
+      md5: 2621c2bc00594aac75228ed14a30c909
+      size: 50808
     - path: data/raw/market_prices_global.csv
       hash: md5
       md5: 8c719a9576764973546d621ff2a61842
@@ -76,13 +76,13 @@ stages:
     deps:
     - path: src/data/fetch_macro.py
       hash: md5
-      md5: b681d5b49b134423e42338197a590ea9
-      size: 1054
+      md5: 4f2d33ad714655b67424f613546d3fdb
+      size: 1646
     outs:
     - path: data/raw/macro_fred.csv
       hash: md5
-      md5: f61b26fe3caf2af8a7e67afd570842cb
-      size: 50812
+      md5: 2621c2bc00594aac75228ed14a30c909
+      size: 50808
   fetch_geo:
     cmd: python -m src.data.fetch_geo
     deps:
