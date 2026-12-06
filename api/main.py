@@ -21,9 +21,13 @@ load_dotenv()
 # Configuration de l'assistant NVIDIA (Kimi K2.5)
 OPENROUTER_API_KEY = os.environ.get("OPENROUTER_API_KEY")
 if OPENROUTER_API_KEY:
-    llm_client = OpenAI(
+        llm_client = OpenAI(
         base_url="https://openrouter.ai/api/v1",
-        api_key=OPENROUTER_API_KEY
+        api_key=OPENROUTER_API_KEY,
+        default_headers={
+            "HTTP-Referer": "https://projet-mlops-finance.streamlit.app",
+            "X-Title": "Finance Risk Forecast"
+        }
     )
 else:
     llm_client = None
