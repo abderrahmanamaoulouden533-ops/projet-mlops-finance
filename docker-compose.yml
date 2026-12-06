@@ -1,13 +1,8 @@
-﻿services:
-  api:
+﻿  api:
     build: .
     container_name: finance_api
     ports:
       - "8000:8000"
-    volumes:
-      - ./mlflow.db:/app/mlflow.db
-      - ./data/raw:/app/data/raw
-      - ./data/processed:/app/data/processed
     environment:
       - PYTHONUNBUFFERED=1
       - MLFLOW_ALLOW_FILE_STORE=true
