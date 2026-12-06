@@ -229,3 +229,12 @@ Réponse :"""
         return {"response": response.choices[0].message.content}
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Erreur assistant : {str(e)}")
+@app.get("/debug-env")
+def debug_env():
+    key = os.environ.get("OPENROUTER_API_KEY", "")
+    return {
+        "exists": bool(key),
+        "length": len(key),
+        "prefix": key[:10] + "..." if key else "None",
+        "has_spaces": key != key.strip() if key else False,
+    }
