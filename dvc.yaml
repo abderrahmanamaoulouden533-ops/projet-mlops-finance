@@ -19,12 +19,6 @@
     outs:
       - data/raw/macro_fred.csv
 
-  fetch_geo:
-    cmd: python -m src.data.fetch_geo
-    deps:
-      - src/data/fetch_geo.py
-    outs:
-      - data/raw/geopolitical_sentiment.csv
 
   build_features:
     cmd: python -m src.features.build_features
@@ -33,7 +27,7 @@
       - data/raw/market_prices_global.csv
       - data/raw/market_prices_maroc.csv
       - data/raw/macro_fred.csv
-      - data/raw/geopolitical_sentiment.csv
+    
     params:
       - features.vol_window
     outs:

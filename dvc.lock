@@ -36,14 +36,10 @@ stages:
   build_features:
     cmd: python -m src.features.build_features
     deps:
-    - path: data/raw/geopolitical_sentiment.csv
-      hash: md5
-      md5: 222e5af97401bc480ee55d94e7adefbb
-      size: 38
     - path: data/raw/macro_fred.csv
       hash: md5
-      md5: a2aecff1f3d9a8558a30d90aca23e6e4
-      size: 50789
+      md5: f61b26fe3caf2af8a7e67afd570842cb
+      size: 50812
     - path: data/raw/market_prices_global.csv
       hash: md5
       md5: 8c719a9576764973546d621ff2a61842
@@ -54,16 +50,16 @@ stages:
       size: 81074
     - path: src/features/build_features.py
       hash: md5
-      md5: 5c953d56f43a60ef21bd719e056d9318
-      size: 3291
+      md5: 6edf073437a89afc936b650ab42b1d8d
+      size: 3024
     params:
       params.yaml:
         features.vol_window: 21
     outs:
     - path: data/processed/features.csv
       hash: md5
-      md5: 0a40e9ba96d41228c1ae735427d6d764
-      size: 1166688
+      md5: 6194a8763b3d85c9b72f161953c48d0b
+      size: 1153720
   train_volatility:
     cmd: python -m src.models.train_volatility
     deps:
@@ -80,13 +76,13 @@ stages:
     deps:
     - path: src/data/fetch_macro.py
       hash: md5
-      md5: 1df2ef960656938e886debd3d233d6b0
-      size: 889
+      md5: b681d5b49b134423e42338197a590ea9
+      size: 1054
     outs:
     - path: data/raw/macro_fred.csv
       hash: md5
-      md5: a2aecff1f3d9a8558a30d90aca23e6e4
-      size: 50789
+      md5: f61b26fe3caf2af8a7e67afd570842cb
+      size: 50812
   fetch_geo:
     cmd: python -m src.data.fetch_geo
     deps:

@@ -56,11 +56,7 @@ def build_features():
     df_macro.index = df_macro.index.normalize()
     features = features.join(df_macro, how="left").ffill()
     
-    df_geo = pd.read_csv("data/raw/geopolitical_sentiment.csv", index_col=0, parse_dates=True)
-    df_geo.index = df_geo.index.normalize()
-    features = features.join(df_geo, how="left")
-    
-    features["sentiment_score"] = features["sentiment_score"].fillna(0.0)
+
     
     # Suppression des NaN (il faut garder uniquement les jours ou le MASI et le S&P existent)
     features = features.dropna()
