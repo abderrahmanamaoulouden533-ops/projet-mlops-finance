@@ -19,7 +19,6 @@
     outs:
       - data/raw/macro_fred.csv
 
-
   build_features:
     cmd: python -m src.features.build_features
     deps:
@@ -27,14 +26,13 @@
       - data/raw/market_prices_global.csv
       - data/raw/market_prices_maroc.csv
       - data/raw/macro_fred.csv
-    
     params:
       - features.vol_window
     outs:
       - data/processed/features.csv
 
-  train_volatility:
-    cmd: python -m src.models.train_volatility
+  train_champion:
+    cmd: python scripts/train_champion.py
     deps:
-      - src/models/train_volatility.py
+      - scripts/train_champion.py
       - data/processed/features.csv

@@ -95,3 +95,14 @@ stages:
       hash: md5
       md5: 222e5af97401bc480ee55d94e7adefbb
       size: 38
+  train_champion:
+    cmd: python scripts/train_champion.py
+    deps:
+    - path: data/processed/features.csv
+      hash: md5
+      md5: 6194a8763b3d85c9b72f161953c48d0b
+      size: 1153720
+    - path: scripts/train_champion.py
+      hash: md5
+      md5: 63c8d3e417d7b58e75bb896f201a8fa1
+      size: 3230
