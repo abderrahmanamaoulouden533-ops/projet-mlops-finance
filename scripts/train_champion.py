@@ -35,8 +35,9 @@ def main():
     y = y.loc[X.index]
 
     split = int(len(X) * 0.8)
-    X_tr, X_te = X.iloc[:split], X.iloc[split:]
-    y_tr, y_te = y.iloc[:split], y.iloc[split:]
+    gap = 21  # Embargo pour éviter le chevauchement de la fenêtre glissante RV_lag21
+    X_tr, X_te = X.iloc[:split - gap], X.iloc[split:]
+    y_tr, y_te = y.iloc[:split - gap], y.iloc[split:]
 
     model = LinearRegression().fit(X_tr, y_tr)
     rmse_holdout = float(np.sqrt(mean_squared_error(y_te, model.predict(X_te))))

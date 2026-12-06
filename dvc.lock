@@ -104,5 +104,5 @@ stages:
       size: 1153720
     - path: scripts/train_champion.py
       hash: md5
-      md5: 63c8d3e417d7b58e75bb896f201a8fa1
-      size: 3230
+      md5: f45066304a857831728f2f2406cf6be1
+      size: 3331
