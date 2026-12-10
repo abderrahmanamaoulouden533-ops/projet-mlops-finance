@@ -10,3 +10,7 @@ mlruns/
 Thumbs.db
 
 mlflow.db
+
+mlflow.db
+models/champion/
+mlruns/

@@ -24,7 +24,6 @@
     deps:
       - src/features/build_features.py
       - data/raw/market_prices_global.csv
-      - data/raw/market_prices_maroc.csv
       - data/raw/macro_fred.csv
     params:
       - features.vol_window
@@ -32,7 +31,9 @@
       - data/processed/features.csv
 
   train_champion:
-    cmd: python scripts/train_champion.py
+    cmd: python -m scripts.train_champion
     deps:
       - scripts/train_champion.py
       - data/processed/features.csv
+    outs:
+      - models/champion
