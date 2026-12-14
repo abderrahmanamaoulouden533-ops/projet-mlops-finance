@@ -1,23 +1,15 @@
-date,event,impact,description
-2024-01-31,FOMC,High,Decision de taux de la Fed
-2024-02-13,CPI,High,Inflation US (IPC)
-2024-03-08,NFP,High,Rapport sur l'emploi US (Non-Farm Payrolls)
-2024-03-20,FOMC,High,Decision de taux de la Fed
-2024-04-10,CPI,High,Inflation US (IPC)
-2024-05-01,FOMC,High,Decision de taux de la Fed
-2024-05-03,NFP,High,Rapport sur l'emploi US (Non-Farm Payrolls)
-2024-06-12,FOMC,High,Decision de taux de la Fed
-2024-07-31,FOMC,High,Decision de taux de la Fed
-2024-09-18,FOMC,High,Decision de taux de la Fed
-2024-11-07,FOMC,High,Decision de taux de la Fed
-2024-12-18,FOMC,High,Decision de taux de la Fed
-2025-01-29,FOMC,High,Decision de taux de la Fed
-2025-03-19,FOMC,High,Decision de taux de la Fed
-2025-06-18,FOMC,High,Decision de taux de la Fed
-2025-09-17,FOMC,High,Decision de taux de la Fed
-2025-12-10,FOMC,High,Decision de taux de la Fed
-2026-01-28,FOMC,High,Decision de taux de la Fed
-2026-03-18,FOMC,High,Decision de taux de la Fed
-2026-06-17,FOMC,High,Decision de taux de la Fed
-2026-09-16,FOMC,High,Decision de taux de la Fed
-2026-12-09,FOMC,High,Decision de taux de la Fed
+date,event,impact,estimate,previous
+2026-12-11,Non-Farm Payrolls,High,150K,180K
+2026-12-12,CPI (Inflation),High,3.2%,3.3%
+2026-12-13,FOMC Meeting,High,5.50%,5.50%
+2026-12-14,GDP Growth,Medium,2.1%,2.0%
+2026-12-15,Retail Sales,Medium,0.4%,0.3%
+2026-12-16,Unemployment Rate,High,3.8%,3.9%
+2026-12-17,ISM Manufacturing,Low,50.0,49.5
+2026-12-18,Consumer Confidence,Medium,100.0,98.0
+2026-12-19,Initial Jobless Claims,Low,220K,215K
+2026-12-20,Core PCE,High,2.8%,2.9%
+2026-12-21,PPI,Medium,1.2%,1.1%
+2026-12-22,Housing Starts,Low,1.5M,1.4M
+2026-12-23,Michigan Sentiment,Medium,70.0,69.0
+2026-12-24,Durable Goods,Low,0.5%,0.4%

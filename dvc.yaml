@@ -30,6 +30,12 @@
     outs:
       - data/processed/features.csv
 
+  validate_data:
+    cmd: python -m src.data.validate_data
+    deps:
+      - src/data/validate_data.py
+      - data/processed/features.csv
+
   train_champion:
     cmd: python -m scripts.train_champion
     deps:
@@ -37,3 +43,4 @@
       - data/processed/features.csv
     outs:
       - models/champion
+

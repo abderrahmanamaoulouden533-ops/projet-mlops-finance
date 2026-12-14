@@ -14,3 +14,5 @@ mlflow.db
 mlflow.db
 models/champion/
 mlruns/
+
+last_prediction.json

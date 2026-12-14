@@ -1,0 +1,8 @@
+{
+  "rolling_rmse_60d": 0.014021,
+  "baseline_holdout_rmse": 0.012191,
+  "threshold_alert": 0.015239,
+  "alert_triggered": false,
+  "recommended_action": "KEEP_CHAMPION",
+  "window_days": 60
+}

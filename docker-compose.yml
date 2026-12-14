@@ -3,12 +3,12 @@
     build: .
     container_name: finance_api
     ports:
-      - "8000:8000"
+      - "8001:8000"
     environment:
       - PYTHONUNBUFFERED=1
       - MLFLOW_ALLOW_FILE_STORE=true
       - APP_API_KEY=${APP_API_KEY:-secret-key-etudiant-emsi}
-      - OPENROUTER_API_KEY=${OPENROUTER_API_KEY}   # <--- NOUVELLE LIGNE
+      - OPENROUTER_API_KEY=${OPENROUTER_API_KEY}
     restart: unless-stopped
 
   streamlit:
@@ -20,6 +20,9 @@
     environment:
       - API_URL=http://api:8000
       - APP_API_KEY=${APP_API_KEY:-secret-key-etudiant-emsi}
+    volumes:
+      - ./plots:/app/plots
+      - ./metrics:/app/metrics
     depends_on:
       - api
     restart: unless-stopped

@@ -1,9 +1,10 @@
-﻿import os
+﻿import numpy as np
+import scipy.stats as st
+import os
 import logging
 import time
 from pathlib import Path
 from openai import OpenAI
-
 
 import mlflow
 import pandas as pd
@@ -14,14 +15,13 @@ from contextlib import asynccontextmanager
 from api.schemas import ModelInput, AllocationInput, ChatInput
 from pypfopt import EfficientFrontier, risk_models, expected_returns
 from src.data.fetch_news import get_latest_news
-
+from src.data.live_data import get_latest_vix
 
 load_dotenv()
 
-# Configuration de l'assistant NVIDIA (Kimi K2.5)
 OPENROUTER_API_KEY = os.environ.get("OPENROUTER_API_KEY")
 if OPENROUTER_API_KEY:
-        llm_client = OpenAI(
+    llm_client = OpenAI(
         base_url="https://openrouter.ai/api/v1",
         api_key=OPENROUTER_API_KEY,
         default_headers={
@@ -31,6 +31,7 @@ if OPENROUTER_API_KEY:
     )
 else:
     llm_client = None
+
 MODEL_PATH = "models/champion"
 FEATURES_CSV = "data/processed/features.csv"
 TARGET_COL = "^GSPC_realized_vol"
@@ -42,22 +43,18 @@ api_key_header = APIKeyHeader(name=API_KEY_NAME, auto_error=True)
 _DEFAULT_KEY = "secret-key-etudiant-emsi"
 VALID_API_KEYS = {os.environ.get("APP_API_KEY", _DEFAULT_KEY)}
 
-
 async def verify_api_key(api_key: str = Depends(api_key_header)):
     if api_key not in VALID_API_KEYS:
         raise HTTPException(status_code=403, detail="Cle API invalide")
     return api_key
 
-
 def _compute_rv_lags() -> None:
-    """Charge la dernière ligne connue de features.csv et calcule RV_lag0/5/21."""
     df = pd.read_csv(FEATURES_CSV, index_col=0, parse_dates=True).sort_index()
     rv = df[TARGET_COL]
     rv_cache["lag0"] = float(rv.iloc[-1])
     rv_cache["lag5"] = float(rv.rolling(5).mean().iloc[-1])
     rv_cache["lag21"] = float(rv.rolling(21).mean().iloc[-1])
-    logging.info(f"RV calculés : {rv_cache}")
-
+    logging.info(f"RV calcules : {rv_cache}")
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -65,9 +62,9 @@ async def lifespan(app: FastAPI):
     logging.info(f"Chargement du modele depuis {MODEL_PATH}...")
     try:
         model = mlflow.sklearn.load_model(MODEL_PATH)
-        logging.info(f"Modele charge. Features attendues : {list(model.feature_names_in_)}")
+        logging.info(f"Modele charge. Features : {list(model.feature_names_in_)}")
     except Exception as e:
-        logging.error(f"Erreur lors du chargement du modele: {e}")
+        logging.error(f"Erreur chargement modele: {e}")
     try:
         _compute_rv_lags()
     except Exception as e:
@@ -75,9 +72,7 @@ async def lifespan(app: FastAPI):
     yield
     model = None
 
-
-app = FastAPI(title="API Volatilite Financiere", version="5.0.0", lifespan=lifespan)
-
+app = FastAPI(title="API Volatilite Financiere", version="5.1.0", lifespan=lifespan)
 
 @app.middleware("http")
 async def add_process_time_header(request: Request, call_next):
@@ -86,7 +81,6 @@ async def add_process_time_header(request: Request, call_next):
     response.headers["X-Process-Time"] = str(time.time() - start_time)
     return response
 
-
 @app.post("/predict")
 def predict(data: ModelInput, api_key: str = Depends(verify_api_key)):
     if model is None:
@@ -94,12 +88,20 @@ def predict(data: ModelInput, api_key: str = Depends(verify_api_key)):
     if rv_cache["lag5"] is None:
         raise HTTPException(status_code=503, detail="RV cache non initialise (features.csv)")
 
+    vix_source = "user_input"
+    vix_value = data.vix
+    
+    if vix_value is None:
+        vix_value = get_latest_vix()
+        vix_source = "live_market_data"
+
     rv_lag0 = data.rv_lag0 if data.rv_lag0 is not None else rv_cache["lag0"]
+    
     row = {
         "RV_lag0": rv_lag0,
         "RV_lag5": rv_cache["lag5"],
         "RV_lag21": rv_cache["lag21"],
-        "VIX": data.vix,
+        "VIX": vix_value,
     }
     input_df = pd.DataFrame([row])
     input_df = input_df[list(model.feature_names_in_)]
@@ -116,11 +118,11 @@ def predict(data: ModelInput, api_key: str = Depends(verify_api_key)):
             "RV_lag0": round(rv_lag0, 6),
             "RV_lag5": round(rv_cache["lag5"], 6),
             "RV_lag21": round(rv_cache["lag21"], 6),
-            "VIX": data.vix,
+            "VIX": round(vix_value, 2),
         },
+        "vix_source": vix_source,
         "rv_lag0_source": "user_override" if data.rv_lag0 is not None else "auto_from_data",
     }
-
 
 @app.post("/allocate")
 def allocate(data: AllocationInput, api_key: str = Depends(verify_api_key)):
@@ -151,19 +153,13 @@ def allocate(data: AllocationInput, api_key: str = Depends(verify_api_key)):
     except Exception as e:
         raise HTTPException(status_code=400, detail=str(e))
 
-
 @app.get("/health")
 def health():
-    return {
-        "status": "ok",
-        "model_loaded": model is not None,
-        "rv_cache_ready": rv_cache["lag5"] is not None,
-    }
-
+    return {"status": "ok", "model_loaded": model is not None, "rv_cache_ready": rv_cache["lag5"] is not None}
 
 @app.get("/model-info")
 def model_info():
-    info = {"model_name": "HAR_VIX_OLS", "alias": "champion", "version": "v5_har_x"}
+    info = {"model_name": "HAR_VIX_OLS", "alias": "champion", "version": "v5.1_live_vix"}
     schema_path = Path(MODEL_PATH) / "feature_schema.json"
     if schema_path.exists():
         import json
@@ -183,7 +179,6 @@ def get_calendar(limit: int = 5):
 @app.get("/news")
 def get_news(limit: int = 5):
     try:
-        from src.data.fetch_news import get_latest_news
         return get_latest_news(limit)
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Erreur news : {e}")
@@ -191,50 +186,73 @@ def get_news(limit: int = 5):
 @app.post("/chat")
 def chat(data: ChatInput, api_key: str = Depends(verify_api_key)):
     if not llm_client:
-        raise HTTPException(status_code=503, detail="Clé NVIDIA manquante sur le serveur")
-
+        raise HTTPException(status_code=503, detail="Cle API manquante")
     try:
-        # 1. Récupérer le contexte réel de l'application
-        # On simule une prédiction avec le VIX actuel
         vix_actuel = 20.0
         pred_vol = model.predict(pd.DataFrame([{"RV_lag0": rv_cache["lag0"], "RV_lag5": rv_cache["lag5"], "RV_lag21": rv_cache["lag21"], "VIX": vix_actuel}]))[0] if model else 0.15
-        
-        # On récupère les 3 dernières news
         news = get_latest_news(limit=3)
         news_text = "\n".join([f"- {n['title']}" for n in news])
-        
-        # 2. Construire le prompt strict (Anti-Hallucination)
-        prompt = f"""Tu es un assistant financier intégré à une plateforme éducative.
-Tu dois répondre à la question de l'utilisateur en te basant UNIQUEMENT sur les données fournies ci-dessous.
-Si la réponse n'est pas dans les données, dis poliment "Je n'ai pas cette information dans mes données actuelles."
-
---- CONTEXTE ACTUEL ---
-Volatilité prévue S&P 500 à J+1 : {pred_vol*100:.2f}%
-Niveau du VIX de référence : {vix_actuel}
-Dernières actualités : 
-{news_text}
------------------------
-
-Question de l'utilisateur : {data.message}
-Réponse :"""
-
-        # 3. Appeler le LLM NVIDIA
+        prompt = f"""Tu es un assistant financier educatif. Reponds en te basant UNIQUEMENT sur ces donnees :
+Volatilite prevue : {pred_vol*100:.2f}%
+VIX : {vix_actuel}
+News : {news_text}
+Question : {data.message}
+Reponse :"""
         response = llm_client.chat.completions.create(
             model="openrouter/free",
             messages=[{"role": "user", "content": prompt}],
-            temperature=0.2, # Faible température pour éviter les inventions
+            temperature=0.2,
             max_tokens=300
         )
-        
         return {"response": response.choices[0].message.content}
     except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Erreur assistant : {str(e)}")
-@app.get("/debug-env")
-def debug_env():
-    key = os.environ.get("OPENROUTER_API_KEY", "")
+        raise HTTPException(status_code=500, detail=str(e))
+
+from pydantic import BaseModel
+import scipy.stats as st
+
+class RiskInput(BaseModel):
+    budget: float
+    confidence_level: float = 0.95 # Par defaut 95%
+
+@app.post("/risk")
+def calculate_risk(data: RiskInput, api_key: str = Depends(verify_api_key)):
+    if model is None:
+        raise HTTPException(status_code=500, detail="Modele non charge")
+    
+    # 1. On recupere le VIX en temps reel
+    vix_value = get_latest_vix()
+    
+    # 2. On predit la volatilite
+    row = {
+        "RV_lag0": rv_cache["lag0"],
+        "RV_lag5": rv_cache["lag5"],
+        "RV_lag21": rv_cache["lag21"],
+        "VIX": vix_value,
+    }
+    input_df = pd.DataFrame([row])[list(model.feature_names_in_)]
+    predicted_vol_annual = float(model.predict(input_df)[0])
+    
+    # 3. Conversion de la volatilite annuelle en volatilite journaliere
+    predicted_vol_daily = predicted_vol_annual / np.sqrt(252)
+    
+    # 4. Calcul de la VaR (Value at Risk) et CVaR (Conditional VaR)
+    z_score = st.norm.ppf(1 - data.confidence_level)
+    var_pct = abs(z_score) * predicted_vol_daily
+    var_usd = data.budget * var_pct
+    
+    # Pour le CVaR (Expected Shortfall)
+    cvar_pct = (st.norm.pdf(z_score) / (1 - data.confidence_level)) * predicted_vol_daily
+    cvar_usd = data.budget * cvar_pct
+    
     return {
-        "exists": bool(key),
-        "length": len(key),
-        "prefix": key[:10] + "..." if key else "None",
-        "has_spaces": key != key.strip() if key else False,
+        "budget": data.budget,
+        "confidence_level": data.confidence_level,
+        "predicted_volatility_annual": round(predicted_vol_annual * 100, 2),
+        "predicted_volatility_daily": round(predicted_vol_daily * 100, 3),
+        "var_pct": round(var_pct * 100, 2),
+        "var_usd": round(var_usd, 2),
+        "cvar_pct": round(cvar_pct * 100, 2),
+        "cvar_usd": round(cvar_usd, 2),
+        "interpretation": f"Sur un budget de {data.budget} USD, vous avez {data.confidence_level*100}% de chances de ne pas perdre plus de {round(var_usd, 2)} USD en une journée."
     }

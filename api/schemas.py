@@ -1,23 +1,16 @@
-﻿from pydantic import BaseModel, Field
-
+from pydantic import BaseModel, Field
 
 class ModelInput(BaseModel):
-    """Input du modèle HAR-X (HAR + VIX).
-
-    Seul `vix` est obligatoire. Si `rv_lag0` est fourni, il écrase la
-    valeur calculée automatiquement depuis les dernières données
-    (mode 'scénario expert' / what-if).
-    """
-    vix: float = Field(..., ge=0, le=200, description="Niveau du VIX")
-    rv_lag0: float | None = Field(
-        None, ge=0, le=5,
-        description="Override optionnel de la volatilité réalisée à t (what-if)",
-    )
-
+    vix: float | None = Field(None, ge=0, le=200)
+    rv_lag0: float | None = Field(None, ge=0, le=5)
 
 class AllocationInput(BaseModel):
-    budget: float = Field(..., gt=0, description="Budget en USD")
-    risk_profile: str = Field(..., description="conservative, moderate ou aggressive")
+    budget: float = Field(..., gt=0)
+    risk_profile: str = Field(...)
 
 class ChatInput(BaseModel):
-    message: str = Field(..., description="Question de l'utilisateur pour l'assistant")
+    message: str = Field(...)
+
+class RiskInput(BaseModel):
+    budget: float = Field(..., gt=0)
+    confidence_level: float = Field(0.95, gt=0, lt=1)
