@@ -1,4 +1,4 @@
-﻿from gdelt_client import GdeltClient, Filters
+from gdelt_client import GdeltClient, Filters
 from transformers import pipeline
 import pandas as pd
 import numpy as np

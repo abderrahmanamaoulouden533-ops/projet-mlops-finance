@@ -1,4 +1,4 @@
-﻿"""Initialisation locale de MLflow (backend SQLite, recommandé depuis MLflow 3.13)."""
+"""Initialisation locale de MLflow (backend SQLite, recommandé depuis MLflow 3.13)."""
 import mlflow
 
 EXPERIMENT_NAME = "finance-risk-forecast"

@@ -1,4 +1,4 @@
-﻿import pandas as pd
+import pandas as pd
 import pandera.pandas as pa
 from pandera import Column, Check
 import logging, json

@@ -1,4 +1,4 @@
-﻿import pandas as pd
+import pandas as pd
 from pypfopt import EfficientFrontier, risk_models, expected_returns
 import logging
 

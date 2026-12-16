@@ -1,4 +1,4 @@
-﻿"""Verifie que MLflow trace bien un run dans l'experience attendue."""
+"""Verifie que MLflow trace bien un run dans l'experience attendue."""
 from src.utils.mlflow_init import init_mlflow, EXPERIMENT_NAME, TRACKING_URI
 import mlflow
 

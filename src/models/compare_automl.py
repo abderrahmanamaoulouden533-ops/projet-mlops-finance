@@ -1,4 +1,4 @@
-﻿"""
+"""
 compare_automl.py v4 — comparaison persistence / GARCH lissé / HAR-OLS / FLAML.
 Cible : ^GSPC_realized_vol.shift(-1), volatilité réalisée annualisée 21j.
 Split temporel strict 80/20.

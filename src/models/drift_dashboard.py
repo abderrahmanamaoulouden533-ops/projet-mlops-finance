@@ -1,4 +1,4 @@
-﻿import pandas as pd
+import pandas as pd
 from evidently.legacy.report import Report
 from evidently.legacy.metric_preset import DataDriftPreset
 import logging
